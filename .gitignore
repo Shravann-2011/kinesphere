@@ -45,3 +45,6 @@ dist-ssr
 *.dump
 *.sqlite
 *.db
+
+# Local Claude tooling
+.claude/
