@@ -1,0 +1,8 @@
+# DRAFT, not published. Fill in the contact, then move this file to
+# public/.well-known/security.txt and redeploy. Renew "Expires" before it lapses
+# (RFC 9116 recommends less than a year ahead).
+Contact: mailto:<confirmed-security-contact@kinesphere.in>
+Expires: 2027-11-29T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://www.kinesphere.in/.well-known/security.txt
+Policy: https://www.kinesphere.in/terms-and-conditions

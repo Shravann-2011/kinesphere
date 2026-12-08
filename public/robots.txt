@@ -1,0 +1,8 @@
+# Kinesphere: all public pages may be crawled.
+# Deployment-specific and preview hosts are sent "X-Robots-Tag: noindex"
+# by the server, so only the canonical host is indexed.
+# robots.txt is a crawling hint, not access control.
+User-agent: *
+Allow: /
+
+Sitemap: https://kinesphere.vercel.app/sitemap.xml

@@ -1,0 +1,463 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design system definition.
+ *
+ * The @theme inline block maps CSS custom properties to Tailwind utility
+ * classes (e.g. --color-primary -> bg-primary, text-primary).
+ *
+ * The :root and .dark blocks define the actual color values using oklch.
+ * All colors MUST use oklch format.
+ *
+ * To add a new semantic color:
+ * 1. Add the variable to :root (light value) and .dark (dark value)
+ * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ */
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-clinical: var(--clinical);
+  --color-clinical-deep: var(--clinical-deep);
+  --color-performance: var(--performance);
+  --color-performance-warm: var(--performance-warm);
+  --color-ink: var(--ink);
+  --color-bone: var(--bone);
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+  --radius: 0.75rem;
+  /* Brand */
+  --clinical: oklch(0.36 0.14 262);         /* #193C86-ish deep blue */
+  --clinical-deep: oklch(0.22 0.09 264);    /* darker navy */
+  --performance: oklch(0.55 0.17 254);      /* action blue (was orange; client reads orange as "alert") */
+  --performance-warm: oklch(0.47 0.18 260); /* deeper action blue */
+  --ink: oklch(0.16 0.02 264);              /* near-black */
+  --bone: oklch(0.985 0.005 90);            /* off-white */
+
+  --background: var(--bone);
+  --foreground: var(--ink);
+  --card: oklch(1 0 0);
+  --card-foreground: var(--ink);
+  --popover: oklch(1 0 0);
+  --popover-foreground: var(--ink);
+  --primary: var(--clinical);
+  --primary-foreground: oklch(0.985 0.005 90);
+  --secondary: oklch(0.95 0.01 260);
+  --secondary-foreground: var(--clinical-deep);
+  --muted: oklch(0.95 0.01 260);
+  --muted-foreground: oklch(0.48 0.03 260);
+  --accent: var(--performance);
+  --accent-foreground: oklch(0.99 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --border: oklch(0.9 0.01 260);
+  --input: oklch(0.92 0.01 260);
+  --ring: var(--clinical);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.984 0.003 247.858);
+  --sidebar-foreground: oklch(0.129 0.042 264.695);
+  --sidebar-primary: oklch(0.208 0.042 265.755);
+  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-accent: oklch(0.968 0.007 247.896);
+  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
+  --sidebar-border: oklch(0.929 0.013 255.508);
+  --sidebar-ring: oklch(0.704 0.04 256.788);
+}
+
+.dark {
+  --background: oklch(0.129 0.042 264.695);
+  --foreground: oklch(0.984 0.003 247.858);
+  --card: oklch(0.208 0.042 265.755);
+  --card-foreground: oklch(0.984 0.003 247.858);
+  --popover: oklch(0.208 0.042 265.755);
+  --popover-foreground: oklch(0.984 0.003 247.858);
+  --primary: oklch(0.929 0.013 255.508);
+  --primary-foreground: oklch(0.208 0.042 265.755);
+  --secondary: oklch(0.279 0.041 260.031);
+  --secondary-foreground: oklch(0.984 0.003 247.858);
+  --muted: oklch(0.279 0.041 260.031);
+  --muted-foreground: oklch(0.704 0.04 256.788);
+  --accent: oklch(0.279 0.041 260.031);
+  --accent-foreground: oklch(0.984 0.003 247.858);
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.551 0.027 264.364);
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: oklch(0.208 0.042 265.755);
+  --sidebar-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-accent: oklch(0.279 0.041 260.031);
+  --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.551 0.027 264.364);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1, h2, h3, h4, h5, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Tailwind v4 resets buttons to the default arrow; make anything clickable
+     show the hand cursor. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"],
+  summary,
+  label[for] {
+    cursor: pointer;
+  }
+}
+
+@utility text-balance {
+  text-wrap: balance;
+}
+
+@utility gradient-brand {
+  background: linear-gradient(135deg, var(--clinical) 0%, var(--performance) 100%);
+}
+
+@utility text-gradient-brand {
+  background: linear-gradient(135deg, var(--clinical) 0%, var(--performance) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility text-gradient-hero {
+  background: linear-gradient(135deg, var(--clinical) 0%, var(--performance) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility marquee {
+  animation: marquee 30s linear infinite;
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes logo-in {
+  0%   { opacity: 0; transform: translateY(-6px) scale(0.9) rotate(-6deg); filter: blur(6px); }
+  60%  { opacity: 1; transform: translateY(0) scale(1.04) rotate(1deg); filter: blur(0); }
+  100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); filter: blur(0); }
+}
+
+@keyframes logo-float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-2px); }
+}
+
+@keyframes home-photo-marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+.home-photo-marquee {
+  animation: home-photo-marquee 60s linear infinite;
+}
+
+@utility animate-logo-in {
+  animation:
+    logo-in 900ms cubic-bezier(0.22, 1, 0.36, 1) both,
+    logo-float 4.5s ease-in-out 900ms infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Site palette — "White court": white base, deep blue system, Neon Lime
+   accent (#B2F52D) for buttons and highlights; blue carries text on white. */
+.landing-theme {
+  --trial-deep-blue: oklch(0.31 0.19 264);   /* navy (#0018A8 family) — the hero blue */
+  --trial-blue: color-mix(in oklab, var(--trial-deep-blue) 88%, white); /* same navy family, slightly lifted for gradients */
+  --trial-sky: oklch(0.72 0.12 242);         /* clear azure, not neon */
+  --trial-action-blue: oklch(0.55 0.17 254); /* text accent on light backgrounds */
+  --trial-lime: #B2F52D;                     /* Neon Lime brand colour: sporty, energised */
+  --trial-accent: var(--trial-lime);         /* buttons, highlights, dots, bars */
+  --trial-on-lime: #080D14;                  /* brand near-black: text on lime */
+  --trial-ink: oklch(0.17 0.05 264);         /* navy-black ink */
+  --trial-panel: oklch(0.20 0.06 264);       /* dark navy panel */
+  --trial-paper: oklch(1 0 0);               /* white */
+  --trial-on-dark: oklch(1 0 0);
+  --trial-heading: var(--trial-action-blue);
+  --trial-gradient-start: var(--trial-deep-blue);
+  --trial-gradient-end: var(--trial-sky);
+  --clinical: var(--trial-blue);
+  --clinical-deep: var(--trial-deep-blue);
+  --performance: var(--trial-accent);
+  --performance-warm: oklch(0.47 0.18 260);
+  --ink: var(--trial-ink);
+  --bone: var(--trial-paper);
+  --background: var(--trial-paper);
+  --foreground: var(--trial-ink);
+  --primary: var(--trial-blue);
+  --primary-foreground: var(--trial-on-dark);
+  --accent: var(--trial-accent);
+  --accent-foreground: var(--trial-on-lime);
+  --secondary: oklch(0.955 0.015 250);
+  --secondary-foreground: var(--trial-deep-blue);
+  --muted: var(--secondary);
+  --muted-foreground: oklch(0.48 0.04 262);
+  --border: oklch(0.90 0.02 255);
+  --input: var(--border);
+  --ring: var(--trial-blue);
+  --trial-hint: var(--trial-action-blue);
+  --trial-hint-bg: linear-gradient(135deg, color-mix(in oklab, var(--trial-lime) 16%, transparent), color-mix(in oklab, var(--trial-sky) 14%, transparent));
+  --trial-hint-border: color-mix(in oklab, var(--trial-action-blue) 50%, transparent);
+  --trial-tab-bg: linear-gradient(135deg, var(--trial-blue), var(--trial-deep-blue));
+  --trial-tab-shadow: 0 4px 16px color-mix(in oklab, var(--trial-blue) 30%, transparent);
+  --trial-care-bg: radial-gradient(ellipse at 15% 10%, var(--trial-blue), var(--trial-deep-blue) 45%, var(--trial-ink) 100%);
+  --trial-care-overlay: linear-gradient(135deg, color-mix(in oklab, var(--trial-deep-blue) 94%, transparent), color-mix(in oklab, var(--trial-ink) 90%, transparent));
+  --trial-shadow: oklch(0.22 0.08 264 / 18%);
+  --trial-accent-soft: color-mix(in oklab, var(--trial-accent) 12%, transparent);
+  --trial-accent-border: color-mix(in oklab, var(--trial-accent) 30%, transparent);
+  --trial-pulse-shadow: color-mix(in oklab, var(--trial-accent) 55%, transparent);
+  color: var(--foreground);
+  background: var(--background);
+}
+
+.landing-theme section.bg-background {
+  --trial-heading: var(--trial-deep-blue);
+  --trial-gradient-start: var(--trial-deep-blue);
+  --trial-gradient-end: oklch(0.52 0.14 240);
+}
+
+.landing-theme .text-accent { color: var(--trial-heading); }
+.landing-theme .text-gradient-brand {
+  background-image: linear-gradient(135deg, var(--trial-gradient-start), var(--trial-gradient-end));
+}
+.landing-theme .text-gradient-hero {
+  background-image: linear-gradient(135deg, var(--trial-sky) 0%, oklch(0.97 0.04 242) 100%);
+}
+/* On dark sections the navy gradient disappears — switch to the light sky gradient. */
+.landing-theme .text-white .text-gradient-brand,
+.landing-theme .text-gradient-on-dark {
+  background-image: linear-gradient(135deg, var(--trial-sky) 0%, var(--trial-lime) 100%);
+}
+.landing-theme .gradient-brand {
+  background-image: linear-gradient(135deg, var(--trial-blue), var(--trial-sky));
+}
+.landing-theme .bg-accent.text-white { color: var(--accent-foreground); }
+
+/* Footer is pinned to one palette site-wide, so it looks identical on every page
+   whether or not the page sits inside .landing-theme. */
+:root { --footer-bg: oklch(0.2 0.06 264); }
+.site-footer,
+.landing-theme .site-footer {
+  --accent: #B2F52D;
+  --accent-foreground: #080D14;
+  --footer-line: color-mix(in oklab, white 12%, transparent);
+  background-color: var(--footer-bg);
+}
+.site-footer .footer-mark {
+  background-image: linear-gradient(135deg, oklch(0.31 0.19 264), oklch(0.72 0.12 242));
+}
+.font-hero { font-family: 'Archivo', 'Space Grotesk', sans-serif; font-weight: 800; letter-spacing: -0.035em; }
+/* Homepage opening statement — same serif as the service-page headlines. */
+.font-hero-serif { font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; letter-spacing: -0.025em; }
+.font-hero-serif em { font-style: italic; }
+/* "No commission. No sales pitch." — warm sand instead of blue. */
+.team-warm { background: oklch(0.975 0.012 250); color: var(--ink); }
+
+/* First-visit intro splash: hidden before paint for returning visitors,
+   other entry pages and reduced-motion users (see intro-splash.tsx). */
+.intro-skip .intro-splash { display: none !important; }
+/* Landing transition video: fills landscape screens; on portrait screens a
+   wider-than-screen 16:9 band keeps the centred logo large, feathered top
+   and bottom into the splash background. */
+.font-credits { font-family: 'Bricolage Grotesque', 'Archivo', sans-serif; font-optical-sizing: auto; }
+.font-credits-serif { font-family: 'Fraunces', 'Instrument Serif', Georgia, serif; font-style: italic; font-optical-sizing: auto; }
+
+/* Footer credits tag: a soft lime ring pulses now and then to draw the eye. */
+.credits-tag::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 0 rgba(178, 245, 45, 0.55);
+  animation: credits-pulse 2.8s ease-out infinite;
+  pointer-events: none;
+}
+.credits-tag[aria-expanded="true"]::after { animation: none; }
+@keyframes credits-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(178, 245, 45, 0.55); }
+  70%, 100% { box-shadow: 0 0 0 12px rgba(178, 245, 45, 0); }
+}
+
+/* Credits ticket: half-moon notches cut into both halves at the perforation. */
+.ticket-half {
+  -webkit-mask: var(--notch-l), var(--notch-r);
+  mask: var(--notch-l), var(--notch-r);
+  -webkit-mask-size: 51% 100%;
+  mask-size: 51% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: left, right;
+  mask-position: left, right;
+}
+.ticket-half--top {
+  --notch-l: radial-gradient(circle 7px at 0 100%, #0000 97%, #000) left;
+  --notch-r: radial-gradient(circle 7px at 100% 100%, #0000 97%, #000) right;
+}
+.ticket-half--stub {
+  --notch-l: radial-gradient(circle 7px at 0 0, #0000 97%, #000) left;
+  --notch-r: radial-gradient(circle 7px at 100% 0, #0000 97%, #000) right;
+}
+/* "Chat on desktop": the hand-drawn underline redraws on hover. */
+.drawn-underline path { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.group\/chat:hover .drawn-underline path { animation: drawn-underline 0.6s cubic-bezier(0.65, 0, 0.35, 1) both; }
+.group\/chat:hover .drawn-underline path + path { animation-delay: 0.12s; }
+@keyframes drawn-underline { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.credits-spark { transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+.credits-tag:hover .credits-spark,
+.credits-tag[aria-expanded="true"] .credits-spark { transform: rotate(90deg) scale(1.15); }
+
+/* Slow cinematic push-in across the clip. */
+.intro-video {
+  width: 100vw;
+  height: 100svh;
+  object-fit: contain;
+}
+/* Feather the clip's plain outer rim into the backdrop so the letterbox
+   seam disappears (the logo and wordmark sit well inside it). */
+@media (min-aspect-ratio: 16/9) {
+  .intro-video {
+    width: auto;
+    aspect-ratio: 16 / 9;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+  }
+}
+@media (max-aspect-ratio: 16/9) {
+  .intro-video {
+    height: auto;
+    aspect-ratio: 16 / 9;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 6%, #000 94%, transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 6%, #000 94%, transparent);
+  }
+}
+/* Upright phones: zoom 1.5x so the logo reads at a useful size. This trims
+   only the plain backdrop at the sides: across all 600 frames the logo,
+   wordmark and light trails stay inside the middle 62% of the width, and
+   150vw keeps the middle 66.7% on screen. */
+@media (max-aspect-ratio: 1/1) {
+  .intro-video {
+    width: 150vw;
+    max-width: none;
+    margin-inline: -25vw; /* keep the oversized frame centred */
+  }
+}
+
+/* On dark sections accent text switches to the Neon Lime. */
+.landing-theme .text-white .text-accent,
+.landing-theme .text-white.text-accent,
+.site-footer .text-accent {
+  color: #B2F52D;
+}
+
+/* Nav links: a lime underline slides in on hover and stays on the current page. */
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: 2px;
+  height: 2px;
+  border-radius: 2px;
+  background: #B2F52D;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nav-link:hover::after,
+.nav-link.is-active::after { transform: scaleX(1); }
+
+/* Hero "Stronger." — sky-to-lime ink, matching For Business. */
+.hero-stronger {
+  background-image: linear-gradient(120deg, oklch(0.8 0.11 235) 0%, #B2F52D 85%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
