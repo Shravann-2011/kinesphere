@@ -100,7 +100,6 @@ function nextDays(count: number) {
   const d = new Date();
   while (out.length < count) {
     d.setDate(d.getDate() + 1);
-    if (d.getDay() === 0) continue; // closed Sunday
     out.push({
       key: d.toDateString(),
       dow: d.toLocaleDateString("en-US", { weekday: "short" }),
@@ -843,7 +842,7 @@ function BookingModal({ presetService, onClose }: { presetService?: string; onCl
 
           <div className="mt-auto rounded-2xl bg-card border border-border p-4">
             <p className="text-sm font-semibold">Rather talk to someone?</p>
-            <p className="mt-1 text-xs text-muted-foreground">Mon to Sat, 7 AM to 8 PM</p>
+            <p className="mt-1 text-xs text-muted-foreground">Open all 7 days, 7 AM to 8 PM</p>
             <div className="mt-3 grid gap-2">
               <a
                 href={PHONE_LINK}
@@ -1031,7 +1030,7 @@ function MiniCalendar({ value, onSelect }: { value: string; onSelect: (key: stri
           {cells.map((d, i) => {
             if (!d) return <div key={`e${i}`} />;
             const key = d.toDateString();
-            const disabled = d <= today || d.getDay() === 0;
+            const disabled = d <= today;
             const selected = key === value;
             return (
               <button
@@ -1052,8 +1051,6 @@ function MiniCalendar({ value, onSelect }: { value: string; onSelect: (key: stri
             );
           })}
         </div>
-
-        <p className="mt-3 text-[11px] text-muted-foreground">Closed on Sundays.</p>
       </div>
     </div>
   );

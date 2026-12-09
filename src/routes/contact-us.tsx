@@ -62,7 +62,7 @@ const topics = ["Book a session", "Physiotherapy", "Gym & training", "For Busine
 
 /* Official WhatsApp glyph, so the button is recognisable at a glance. */
 
-/* Open now? Mon to Sat, 7 AM to 8 PM, Bangalore time. Client-only to avoid a
+/* Open now? All 7 days, 7 AM to 8 PM, Bangalore time. Client-only to avoid a
    server/client mismatch. */
 function useOpenNow() {
   const [open, setOpen] = useState<boolean | null>(null);
@@ -70,13 +70,11 @@ function useOpenNow() {
     const check = () => {
       const parts = new Intl.DateTimeFormat("en-GB", {
         timeZone: "Asia/Kolkata",
-        weekday: "short",
         hour: "numeric",
         hour12: false,
       }).formatToParts(new Date());
-      const day = parts.find((p) => p.type === "weekday")?.value;
       const hour = Number(parts.find((p) => p.type === "hour")?.value);
-      setOpen(day !== "Sun" && hour >= 7 && hour < 20);
+      setOpen(hour >= 7 && hour < 20);
     };
     check();
     const id = window.setInterval(check, 60_000);
@@ -177,7 +175,7 @@ function ContactPage() {
             className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-white/75"
           >
             <span className="inline-flex items-center gap-2">
-              <Clock className="w-4 h-4" /> Mon to Sat, 7 AM to 8 PM
+              <Clock className="w-4 h-4" /> Open all 7 days, 7 AM to 8 PM
             </span>
             {open !== null && (
               <span className="inline-flex items-center gap-2">

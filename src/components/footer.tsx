@@ -91,7 +91,7 @@ export function Footer() {
                 </a>
               </li>
               <li className="inline-flex gap-2">
-                <Clock className="w-4 h-4 mt-0.5 shrink-0" /> Mon to Sat, 7 AM to 8 PM
+                <Clock className="w-4 h-4 mt-0.5 shrink-0" /> Open all 7 days, 7 AM to 8 PM
               </li>
             </ul>
             <Link
