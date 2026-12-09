@@ -3,6 +3,13 @@
 // Temporary: switch back to "https://www.kinesphere.in" once that domain is live on Vercel.
 export const SITE_URL = "https://kinesphere.vercel.app";
 
+/** Google Apps Script web-app URL that receives every website form and files
+    it into the enquiries Google Sheet (setup: integrations/google-sheets/README.md).
+    Looks like https://script.google.com/macros/s/AKfy…/exec. While empty, forms
+    show a "couldn't send" message instead of pretending to succeed. */
+export const ENQUIRY_ENDPOINT =
+  "https://script.google.com/macros/s/AKfycbzkqne7e0yxGqt-esX25bDwt44ULJJmh_HerQf6coDPLxelFq95bfwq76QKYS9nh8mtPg/exec";
+
 export const physioServices = [
   {
     slug: "sports",

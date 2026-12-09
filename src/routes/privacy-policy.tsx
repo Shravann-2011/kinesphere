@@ -54,9 +54,9 @@ const sections: LegalSection[] = [
             email, and an optional message. Used to answer you.
           </li>
           <li>
-            <strong>For Business enquiries</strong>: this form opens your own email app with the
-            details filled in. Nothing is sent until you send that email yourself; we then use it to
-            reply about corporate programmes.
+            <strong>For Business enquiries</strong>: your name, company, work email, optional phone,
+            team size, the programmes you're interested in, and an optional note. Used to reply
+            about corporate programmes.
           </li>
           <li>
             <strong>Kinesphere for Good applications</strong> (athletes, sponsors, volunteers): your
@@ -161,6 +161,11 @@ const sections: LegalSection[] = [
           <li>
             <strong>Google Maps</strong> shows the map on our Contact page. Google may set its own
             cookies when the map loads.
+          </li>
+          <li>
+            <strong>Google Workspace</strong> stores what you send through our website forms (in a
+            private Google Sheet, with any uploaded CV in a private Google Drive folder) and emails
+            our team a notification. Only Kinesphere staff can open them.
           </li>
           <li>
             <strong>WhatsApp, phone and email</strong>: if you contact us this way, the relevant

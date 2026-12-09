@@ -39,6 +39,8 @@ import {
 import { cn } from "@/lib/utils";
 import { ConsentCheck } from "@/components/consent-notice";
 import { isLandingThemePath } from "@/lib/theme-scope";
+import { enquiryFailedToast, readHoneypot, sendEnquiry } from "@/lib/enquiry";
+import { HoneypotField } from "@/components/honeypot-field";
 
 /* ------------------------------------------------------------------ data */
 
@@ -198,6 +200,7 @@ function BookingModal({ presetService, onClose }: { presetService?: string; onCl
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [tried, setTried] = useState(false);
   const [done, setDone] = useState(false);
+  const [sending, setSending] = useState(false);
   const [consent, setConsent] = useState(false);
 
   const overlayRef = useRef<HTMLDivElement>(null);
@@ -317,7 +320,8 @@ function BookingModal({ presetService, onClose }: { presetService?: string; onCl
         ? "Pick a day to continue"
         : "Now pick a time";
 
-  const submit = () => {
+  const submit = async (formEl: HTMLFormElement) => {
+    if (sending) return;
     setTried(true);
     const e = validate(form);
     if (Object.keys(e).length) {
@@ -328,6 +332,36 @@ function BookingModal({ presetService, onClose }: { presetService?: string; onCl
     if (!consent) {
       bodyRef.current?.querySelector<HTMLInputElement>('input[name="consent"]')?.focus();
       return;
+    }
+    setSending(true);
+    try {
+      await sendEnquiry(
+        "booking",
+        {
+          service,
+          location,
+          date: date
+            ? new Date(date).toLocaleDateString("en-GB", {
+                weekday: "short",
+                day: "numeric",
+                month: "short",
+                year: "numeric",
+              })
+            : "",
+          time: time === FLEXIBLE ? "Flexible: call to fix a time" : time,
+          name: form.name,
+          phone: form.phone.replace(/\s/g, ""),
+          email: form.email,
+          contactBy,
+          notes: form.notes,
+        },
+        { honeypot: readHoneypot(formEl) },
+      );
+    } catch {
+      enquiryFailedToast();
+      return;
+    } finally {
+      setSending(false);
     }
     dirRef.current = 1;
     setDone(true);
@@ -636,10 +670,11 @@ function BookingModal({ presetService, onClose }: { presetService?: string; onCl
                 noValidate
                 onSubmit={(e) => {
                   e.preventDefault();
-                  submit();
+                  void submit(e.currentTarget);
                 }}
-                className="grid gap-5"
+                className="relative grid gap-5"
               >
+                <HoneypotField />
                 <Field
                   name="name"
                   label="Full name"
@@ -784,9 +819,18 @@ function BookingModal({ presetService, onClose }: { presetService?: string; onCl
                       key="submit"
                       type="submit"
                       form="booking-details"
-                      className="inline-flex items-center gap-2 h-12 px-6 sm:px-7 rounded-full bg-[color:var(--accent)] text-white font-semibold transition-all hover:-translate-y-0.5 hover:shadow-lg"
+                      disabled={sending}
+                      aria-busy={sending}
+                      className="inline-flex items-center gap-2 h-12 px-6 sm:px-7 rounded-full bg-[color:var(--accent)] text-white font-semibold transition-all hover:-translate-y-0.5 hover:shadow-lg disabled:opacity-80 disabled:hover:translate-y-0 disabled:hover:shadow-none"
                     >
-                      Request appointment
+                      {sending ? (
+                        <>
+                          <span className="w-4 h-4 rounded-full border-2 border-white/40 border-t-white animate-spin" />
+                          Sending
+                        </>
+                      ) : (
+                        "Request appointment"
+                      )}
                     </button>
                   ) : (
                     <button

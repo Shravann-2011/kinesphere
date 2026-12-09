@@ -10,6 +10,9 @@ import { useBooking } from "@/components/booking-modal";
 import { useClosingSnap } from "@/components/closing-snap";
 import businessImg from "@/assets/business.jpg";
 import { SITE_URL } from "@/lib/site-data";
+import { ConsentCheck } from "@/components/consent-notice";
+import { HoneypotField } from "@/components/honeypot-field";
+import { enquiryFailedToast, readHoneypot, sendEnquiry } from "@/lib/enquiry";
 
 /* Decided with the client (Option B): "Request Brochure" opens an email to
    info@kinesphere.in with name, phone number and email address ready to fill
@@ -268,30 +271,59 @@ function FacilitatedPrograms() {
   const toggle = (t: string) =>
     setForm((f) => ({ ...f, interest: f.interest.includes(t) ? f.interest.filter((x) => x !== t) : [...f.interest, t] }));
 
-  const submit = (e: React.FormEvent) => {
+  const [consent, setConsent] = useState(false);
+  const [tried, setTried] = useState(false);
+  const [sending, setSending] = useState(false);
+
+  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!form.name || !form.company || !form.email) {
-      toast.error("Please add your name, company and work email.");
+    if (sending) return;
+    const formEl = e.currentTarget;
+    setTried(true);
+    if (
+      !form.name.trim() ||
+      !form.company.trim() ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())
+    ) {
+      toast.error("Please add your name, company and a valid work email.");
       return;
     }
-    const body = [
-      "Hi Kinesphere,",
-      "",
-      "I'd like more information about your facilitated corporate programs.",
-      "",
-      `Name: ${form.name}`,
-      `Company: ${form.company}`,
-      `Email: ${form.email}`,
-      `Phone: ${form.phone || "-"}`,
-      `Team size: ${form.size}`,
-      `Interested in: ${form.interest.length ? form.interest.join(", ") : "Not sure yet"}`,
-      "",
-      form.notes,
-    ].join("\n");
-    window.location.href = `mailto:info@Kinesphere.in?subject=${encodeURIComponent(
-      `Facilitated programs enquiry: ${form.company}`,
-    )}&body=${encodeURIComponent(body)}`;
-    toast.success("Opening your email app with the details filled in.");
+    if (!consent) {
+      formEl.querySelector<HTMLInputElement>('input[name="consent"]')?.focus();
+      return;
+    }
+    setSending(true);
+    try {
+      await sendEnquiry(
+        "business",
+        {
+          name: form.name,
+          company: form.company,
+          email: form.email,
+          phone: form.phone,
+          size: form.size,
+          interest: form.interest.length ? form.interest.join(", ") : "Not sure yet",
+          notes: form.notes,
+        },
+        { honeypot: readHoneypot(formEl) },
+      );
+      toast.success("Thanks! We'll reply within one working day.");
+      setForm({
+        name: "",
+        company: "",
+        email: "",
+        phone: "",
+        size: "25–100",
+        interest: [],
+        notes: "",
+      });
+      setConsent(false);
+      setTried(false);
+    } catch {
+      enquiryFailedToast();
+    } finally {
+      setSending(false);
+    }
   };
 
   const field =
@@ -355,7 +387,12 @@ function FacilitatedPrograms() {
           </div>
 
           <Reveal delay={0.1}>
-            <form onSubmit={submit} className="lg:sticky lg:top-24 rounded-3xl bg-card border border-border p-6 md:p-8 shadow-sm">
+            <form
+              onSubmit={submit}
+              noValidate
+              className="relative lg:sticky lg:top-24 rounded-3xl bg-card border border-border p-6 md:p-8 shadow-sm"
+            >
+              <HoneypotField />
               <h3 className="font-display text-2xl font-semibold">Get more info</h3>
               <p className="mt-1 text-sm text-muted-foreground">Tell us a little about your team. We'll reply within one working day.</p>
 
@@ -412,16 +449,31 @@ function FacilitatedPrograms() {
                 onChange={(e) => setForm({ ...form, notes: e.target.value })}
               />
 
+              <ConsentCheck
+                className="mt-5"
+                checked={consent}
+                onChange={setConsent}
+                error={tried && !consent}
+                purpose="reply about corporate programmes"
+              />
+
               <button
                 type="submit"
-                className="mt-5 w-full inline-flex items-center justify-center gap-2 h-12 rounded-full bg-accent text-accent-foreground font-medium hover:brightness-110 transition"
+                disabled={sending}
+                aria-busy={sending}
+                className="mt-5 w-full inline-flex items-center justify-center gap-2 h-12 rounded-full bg-accent text-accent-foreground font-medium hover:brightness-110 transition disabled:opacity-80"
               >
-                Request program details <ArrowRight className="w-4 h-4" />
+                {sending ? (
+                  <>
+                    <span className="w-4 h-4 rounded-full border-2 border-accent-foreground/40 border-t-accent-foreground animate-spin" />
+                    Sending
+                  </>
+                ) : (
+                  <>
+                    Request program details <ArrowRight className="w-4 h-4" />
+                  </>
+                )}
               </button>
-              <p className="mt-3 text-xs text-muted-foreground text-center">
-                Opens your email app with these details; nothing is sent until you send that email.
-                We use it only to reply about corporate programmes. See our <a href="/privacy-policy" target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-foreground">Privacy Policy</a>.
-              </p>
             </form>
           </Reveal>
         </div>

@@ -16,6 +16,8 @@ import { cn } from "@/lib/utils";
 import { SITE_URL } from "@/lib/site-data";
 import { ConsentCheck } from "@/components/consent-notice";
 import { WhatsAppIcon } from "@/components/whatsapp-icon";
+import { HoneypotField } from "@/components/honeypot-field";
+import { enquiryFailedToast, readHoneypot, sendEnquiry } from "@/lib/enquiry";
 
 export const Route = createFileRoute("/contact-us")({
   component: ContactPage,
@@ -413,8 +415,10 @@ function ContactForm() {
   const show = (k: string) => (tried || touched[k]) && errors[k];
   const blur = (k: string) => () => setTouched((t) => ({ ...t, [k]: true }));
 
-  const submit = (e: React.FormEvent<HTMLFormElement>) => {
+  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (sending) return;
+    const formEl = e.currentTarget;
     setTried(true);
     if (Object.keys(errors).length) {
       card.start({ x: [0, -8, 8, -5, 5, 0], transition: { duration: 0.4 } });
@@ -428,10 +432,18 @@ function ContactForm() {
       return;
     }
     setSending(true);
-    window.setTimeout(() => {
-      setSending(false);
+    try {
+      await sendEnquiry(
+        "contact",
+        { topic, name: form.name, phone: digits, email: form.email, reply, message: form.message },
+        { honeypot: readHoneypot(formEl) },
+      );
       setSent(true);
-    }, 900);
+    } catch {
+      enquiryFailedToast();
+    } finally {
+      setSending(false);
+    }
   };
 
   const reset = () => {
@@ -529,12 +541,14 @@ function ContactForm() {
             key="form"
             noValidate
             onSubmit={submit}
+            className="relative"
             initial="hidden"
             whileInView="show"
             viewport={{ once: true, margin: "-60px" }}
             exit={{ opacity: 0, y: -10 }}
             variants={{ show: { transition: { staggerChildren: 0.07, delayChildren: 0.15 } } }}
           >
+            <HoneypotField />
             <motion.h2 variants={fieldIn} className="font-display text-3xl md:text-4xl font-semibold">
               Send us a note.
             </motion.h2>

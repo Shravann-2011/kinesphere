@@ -5,6 +5,8 @@
    Sources allowed by the CSP were taken from what the site actually loads:
    - Google Fonts stylesheet + font files (src/routes/__root.tsx)
    - Google Maps embed iframe (src/routes/contact-us.tsx)
+   - Google Apps Script web app that receives form submissions
+     (src/lib/enquiry.ts); it answers from script.googleusercontent.com
    - everything else (scripts, images, video) is same-origin.
    'unsafe-inline' for scripts is needed by TanStack Start's inline hydration
    payload and the intro gate script; moving to per-request nonces is tracked
@@ -19,7 +21,7 @@ const CSP = [
   "font-src 'self' https://fonts.gstatic.com data:",
   "img-src 'self' data: blob:",
   "media-src 'self' blob:",
-  "connect-src 'self'",
+  "connect-src 'self' https://script.google.com https://script.googleusercontent.com",
   "frame-src https://www.google.com https://maps.google.com",
   "worker-src 'self' blob:",
   "manifest-src 'self'",
