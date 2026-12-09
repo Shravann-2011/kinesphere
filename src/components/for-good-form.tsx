@@ -14,6 +14,8 @@ import { toast } from "sonner";
 import { X, Upload, Check, ArrowRight, HeartHandshake, Trophy, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ConsentCheck } from "@/components/consent-notice";
+import { HoneypotField } from "@/components/honeypot-field";
+import { enquiryFailedToast, readHoneypot, sendEnquiry } from "@/lib/enquiry";
 
 export type ForGoodRole = "athlete" | "sponsor" | "volunteer";
 
@@ -283,10 +285,26 @@ function ForGoodFormModal({
     setRole(r);
   };
 
-  const submit = (e: React.FormEvent) => {
+  const [sending, setSending] = useState(false);
+
+  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setSent(true);
-    toast.success("Application received. We'll be in touch soon.");
+    if (sending) return;
+    const formEl = e.currentTarget;
+    const fields: Record<string, string> = { role: active.label, support: tags.join(", ") };
+    new FormData(formEl).forEach((v, k) => {
+      if (typeof v === "string" && k !== "consent" && k !== "website") fields[k] = v;
+    });
+    setSending(true);
+    try {
+      await sendEnquiry("forgood", fields, { honeypot: readHoneypot(formEl), file });
+      setSent(true);
+      toast.success("Application received. We'll be in touch soon.");
+    } catch {
+      enquiryFailedToast();
+    } finally {
+      setSending(false);
+    }
   };
 
   const dismiss = () => {
@@ -353,63 +371,64 @@ function ForGoodFormModal({
         {sent ? (
           <Success role={active.label} onClose={dismiss} />
         ) : (
-          <form onSubmit={submit} className="flex-1 min-h-0 flex flex-col">
+          <form onSubmit={submit} className="relative flex-1 min-h-0 flex flex-col">
+            <HoneypotField />
             <div ref={bodyRef} className="flex-1 overflow-y-auto px-6 sm:px-8 py-7">
               <div className="grid sm:grid-cols-2 gap-5">
                 {role === "athlete" && (
                   <>
-                    <Field label="Full Name" required><TextInput required placeholder="Your full name" /></Field>
-                    <Field label="Age" required><TextInput required type="number" min={5} max={90} placeholder="18" /></Field>
-                    <Field label="Phone Number" required><TextInput required type="tel" placeholder="+91 ..." /></Field>
-                    <Field label="Email Address" required><TextInput required type="email" placeholder="you@email.com" /></Field>
-                    <Field label="Sport / Discipline" required><SelectInput required placeholder="Select your sport" options={sports} /></Field>
-                    <Field label="Current Level" required><SelectInput required placeholder="Select level" options={levels} /></Field>
+                    <Field label="Full Name" required><TextInput name="name" required autoComplete="name" placeholder="Your full name" /></Field>
+                    <Field label="Age" required><TextInput name="age" required type="number" min={5} max={90} placeholder="18" /></Field>
+                    <Field label="Phone Number" required><TextInput name="phone" required type="tel" autoComplete="tel" placeholder="+91 ..." /></Field>
+                    <Field label="Email Address" required><TextInput name="email" required type="email" autoComplete="email" placeholder="you@email.com" /></Field>
+                    <Field label="Sport / Discipline" required><SelectInput name="sport" required placeholder="Select your sport" options={sports} /></Field>
+                    <Field label="Current Level" required><SelectInput name="level" required placeholder="Select level" options={levels} /></Field>
                     <Field label="What support do you need?" full>
                       <Chips options={athleteSupport} selected={tags} toggle={toggleTag} />
                     </Field>
                     <Field label="Tell us your story" required full>
-                      <textarea required rows={4} placeholder="Your journey, your goal, what's standing in the way." maxLength={2000} className={cn(inputCls, "h-auto py-3 resize-none")} />
+                      <textarea name="message" required rows={4} placeholder="Your journey, your goal, what's standing in the way." maxLength={2000} className={cn(inputCls, "h-auto py-3 resize-none")} />
                     </Field>
                     <Field label="Upload Profile / CV / Resume" full><FileDrop file={file} onFile={setFile} /></Field>
-                    <Field label="Reference Link of Your Work"><TextInput type="url" placeholder="https://" /></Field>
-                    <Field label="Social Media Links"><TextInput placeholder="Instagram, YouTube, ..." /></Field>
+                    <Field label="Reference Link of Your Work"><TextInput name="link" type="url" placeholder="https://" /></Field>
+                    <Field label="Social Media Links"><TextInput name="social" placeholder="Instagram, YouTube, ..." /></Field>
                   </>
                 )}
 
                 {role === "sponsor" && (
                   <>
-                    <Field label="Full Name" required><TextInput required placeholder="Your full name" /></Field>
-                    <Field label="Email Address" required><TextInput required type="email" placeholder="you@email.com" /></Field>
-                    <Field label="Phone Number" required><TextInput required type="tel" placeholder="+91 ..." /></Field>
-                    <Field label="Sponsor Type" required><SelectInput required placeholder="Select type" options={sponsorTypes} /></Field>
-                    <Field label="Company / Organization (if applicable)" full><TextInput placeholder="Organization name" /></Field>
+                    <Field label="Full Name" required><TextInput name="name" required autoComplete="name" placeholder="Your full name" /></Field>
+                    <Field label="Email Address" required><TextInput name="email" required type="email" autoComplete="email" placeholder="you@email.com" /></Field>
+                    <Field label="Phone Number" required><TextInput name="phone" required type="tel" autoComplete="tel" placeholder="+91 ..." /></Field>
+                    <Field label="Sponsor Type" required><SelectInput name="sponsorType" required placeholder="Select type" options={sponsorTypes} /></Field>
+                    <Field label="Company / Organization (if applicable)" full><TextInput name="company" autoComplete="organization" placeholder="Organization name" /></Field>
                     <Field label="How would you like to support?" full>
                       <Chips options={sponsorSupport} selected={tags} toggle={toggleTag} />
                     </Field>
-                    <Field label="Monthly Budget (INR)" required full><SelectInput required placeholder="Select range" options={budgets} /></Field>
+                    <Field label="Monthly Budget (INR)" required full><SelectInput name="budget" required placeholder="Select range" options={budgets} /></Field>
                     <Field label="Why do you want to sponsor?" full>
-                      <textarea rows={4} placeholder="What drives you to support athletes?" maxLength={2000} className={cn(inputCls, "h-auto py-3 resize-none")} />
+                      <textarea name="message" rows={4} placeholder="What drives you to support athletes?" maxLength={2000} className={cn(inputCls, "h-auto py-3 resize-none")} />
                     </Field>
                   </>
                 )}
 
                 {role === "volunteer" && (
                   <>
-                    <Field label="Full Name" required><TextInput required placeholder="Your full name" /></Field>
-                    <Field label="Email Address" required><TextInput required type="email" placeholder="you@email.com" /></Field>
-                    <Field label="Phone Number" required><TextInput required type="tel" placeholder="+91 ..." /></Field>
-                    <Field label="Current Profession" required><TextInput required placeholder="What you do today" /></Field>
+                    <Field label="Full Name" required><TextInput name="name" required autoComplete="name" placeholder="Your full name" /></Field>
+                    <Field label="Email Address" required><TextInput name="email" required type="email" autoComplete="email" placeholder="you@email.com" /></Field>
+                    <Field label="Phone Number" required><TextInput name="phone" required type="tel" autoComplete="tel" placeholder="+91 ..." /></Field>
+                    <Field label="Current Profession" required><TextInput name="profession" required placeholder="What you do today" /></Field>
                     <Field label="Your Expertise" full>
                       <Chips options={expertise} selected={tags} toggle={toggleTag} />
                     </Field>
-                    <Field label="Availability" required><SelectInput required placeholder="Select availability" options={availability} /></Field>
-                    <Field label="Hours per week you can contribute" required><SelectInput required placeholder="Select hours" options={hours} /></Field>
+                    <Field label="Availability" required><SelectInput name="availability" required placeholder="Select availability" options={availability} /></Field>
+                    <Field label="Hours per week you can contribute" required><SelectInput name="hours" required placeholder="Select hours" options={hours} /></Field>
                     <Field label="Why do you want to volunteer?" required full>
-                      <textarea required rows={4} placeholder="Tell us what you'd like to bring to the movement." maxLength={2000} className={cn(inputCls, "h-auto py-3 resize-none")} />
+                      <textarea name="message" required rows={4} placeholder="Tell us what you'd like to bring to the movement." maxLength={2000} className={cn(inputCls, "h-auto py-3 resize-none")} />
                     </Field>
                     <Field label="Upload Profile / CV / Resume" full><FileDrop file={file} onFile={setFile} /></Field>
-                    <Field label="Reference Link of Your Work"><TextInput type="url" placeholder="https://" /></Field>
-                    <Field label="Social Media Links"><TextInput placeholder="LinkedIn, Instagram, ..." /></Field>
+                    <Field label="Reference Link of Your Work"><TextInput name="link" type="url" placeholder="https://" /></Field>
+                    <Field label="Social Media Links"><TextInput name="social" placeholder="LinkedIn, Instagram, ..." /></Field>
                   </>
                 )}
                 <div data-fg-field className="sm:col-span-2">
@@ -429,11 +448,22 @@ function ForGoodFormModal({
               </p>
               <button
                 type="submit"
+                disabled={sending}
+                aria-busy={sending}
                 onMouseEnter={(e) => gsap.to(e.currentTarget, { scale: 1.03, duration: 0.25, ease: "power2.out" })}
                 onMouseLeave={(e) => gsap.to(e.currentTarget, { scale: 1, duration: 0.25, ease: "power2.out" })}
-                className="inline-flex items-center gap-2 h-12 px-7 rounded-full bg-accent text-accent-foreground font-medium"
+                className="inline-flex items-center gap-2 h-12 px-7 rounded-full bg-accent text-accent-foreground font-medium disabled:opacity-80"
               >
-                Submit Application <ArrowRight className="w-4 h-4" />
+                {sending ? (
+                  <>
+                    <span className="w-4 h-4 rounded-full border-2 border-accent-foreground/40 border-t-accent-foreground animate-spin" />
+                    {file ? "Uploading" : "Sending"}
+                  </>
+                ) : (
+                  <>
+                    Submit Application <ArrowRight className="w-4 h-4" />
+                  </>
+                )}
               </button>
             </div>
           </form>
