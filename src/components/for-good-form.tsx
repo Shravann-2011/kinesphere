@@ -278,7 +278,11 @@ function ForGoodFormModal({
     setTags((t) => (t.includes(v) ? t.filter((x) => x !== v) : [...t, v]));
 
   const switchRole = (r: ForGoodRole) => {
-    if (r === role) return;
+    // Don't swap forms mid-send: the reply would land on the other role.
+    if (r === role || sending) return;
+    // "Application received" belongs to the role just sent; a new role
+    // starts a fresh, empty form.
+    setSent(false);
     setTags([]);
     setFile(null);
     setConsent(false);
@@ -495,7 +499,7 @@ function Success({ role, onClose }: { role: string; onClose: () => void }) {
       </div>
       <h3 data-sline className="mt-7 font-display text-3xl font-semibold">Application received</h3>
       <p data-sline className="mt-3 text-muted-foreground max-w-md mx-auto">
-        Thank you for applying as a {role.toLowerCase()}. Our team will review your details and get back to you shortly.
+        Thank you for applying as {role === "Athlete" ? "an" : "a"} {role.toLowerCase()}. Our team will review your details and get back to you shortly.
       </p>
       <button
         data-sline
