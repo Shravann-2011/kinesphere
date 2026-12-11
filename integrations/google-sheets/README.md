@@ -61,6 +61,8 @@ notification emails all live there).
 
 - New enquiries arrive with Status **New** (yellow). Change it to Contacted,
   Booked or Closed as you go; use **Team notes** for anything else.
+- Questions the visitor left blank show **NA**. (For rows saved before this was
+  added, run `fillBlanksWithNA` once from the Apps Script editor.)
 - Share the Sheet only with staff who handle enquiries. Don't make it
   "Anyone with the link".
 - If an applicant's Drive link says "You need access", ask them to change its

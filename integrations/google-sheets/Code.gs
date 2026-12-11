@@ -12,6 +12,8 @@
 
 const TIME_ZONE = "Asia/Kolkata";
 const STATUSES = ["New", "Contacted", "Booked", "Closed"];
+/** Written into the Sheet for any question the visitor left blank. */
+const BLANK = "NA";
 const STATUS_COLOURS = { New: "#fde68a", Contacted: "#bfdbfe", Booked: "#bbf7d0", Closed: "#e5e7eb" };
 const MAX_FIELD = 2000;
 /** Most submissions accepted per minute across the whole site (spam brake). */
@@ -118,7 +120,7 @@ function doPost(e) {
     lock.waitLock(15000);
     let row;
     try {
-      sheet.appendRow([received, "New", ...cfg.fields.map(([key]) => sheetSafe(f[key])), "", clean(body.page)]);
+      sheet.appendRow([received, "New", ...cfg.fields.map(([key]) => sheetSafe(f[key]) || BLANK), "", clean(body.page)]);
       row = sheet.getLastRow();
     } finally {
       lock.releaseLock();
@@ -265,6 +267,32 @@ function ensureTab(ss, cfg) {
     ),
   );
   return sheet;
+}
+
+/** One-off tidy-up: writes NA into blank answer cells of rows already in the
+    Sheet (new rows get NA automatically). Leaves Status, Team notes and Page
+    alone. Safe to run more than once. */
+function fillBlanksWithNA() {
+  const ss = SpreadsheetApp.getActive();
+  Object.keys(FORMS).forEach((k) => {
+    const cfg = FORMS[k];
+    const sheet = ss.getSheetByName(cfg.tab);
+    if (!sheet || sheet.getLastRow() < 2) return;
+    // Answer columns start at C (after Received and Status).
+    const range = sheet.getRange(2, 3, sheet.getLastRow() - 1, cfg.fields.length);
+    let filled = 0;
+    const values = range.getValues().map((row) =>
+      row.map((v) => {
+        if (v === "" || v === null) {
+          filled++;
+          return BLANK;
+        }
+        return v;
+      }),
+    );
+    if (filled) range.setValues(values);
+    console.log(`${cfg.tab}: filled ${filled} blank cell(s) with ${BLANK}.`);
+  });
 }
 
 /** Run from the editor to check the whole path: adds a test row to Contact
