@@ -40,6 +40,7 @@ import { cn } from "@/lib/utils";
 import { ConsentCheck } from "@/components/consent-notice";
 import { isLandingThemePath } from "@/lib/theme-scope";
 import { enquiryFailedToast, readHoneypot, sendEnquiry } from "@/lib/enquiry";
+import { MOBILE_INPUT_MAX_LENGTH, tidyMobileInput } from "@/lib/phone";
 import { HoneypotField } from "@/components/honeypot-field";
 
 /* ------------------------------------------------------------------ data */
@@ -696,14 +697,11 @@ function BookingModal({ presetService, onClose }: { presetService?: string; onCl
                   autoComplete="tel-national"
                   prefix="+91"
                   placeholder="98765 43210"
-                  maxLength={11}
+                  maxLength={MOBILE_INPUT_MAX_LENGTH}
                   value={form.phone}
                   error={showErr("phone")}
                   onBlur={() => setTouched((t) => ({ ...t, phone: true }))}
-                  onChange={(v) => {
-                    const d = v.replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "").slice(0, 10);
-                    setForm((f) => ({ ...f, phone: d.length > 5 ? `${d.slice(0, 5)} ${d.slice(5)}` : d }));
-                  }}
+                  onChange={(v) => setForm((f) => ({ ...f, phone: tidyMobileInput(v) }))}
                 />
 
                 <div data-anim>
