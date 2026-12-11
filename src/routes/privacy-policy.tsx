@@ -60,9 +60,9 @@ const sections: LegalSection[] = [
           </li>
           <li>
             <strong>Kinesphere for Good applications</strong> (athletes, sponsors, volunteers): your
-            name, contact details, the answers you give, and an optional CV or profile file.
-            Applicants also share age, sport and level. Used to review your application and get back
-            to you.
+            name, contact details, the answers you give, and an optional link to your CV or profile
+            on Google Drive. Applicants also share age, sport and level. Used to review your
+            application and get back to you.
           </li>
         </ul>
         <p>
@@ -163,9 +163,9 @@ const sections: LegalSection[] = [
             cookies when the map loads.
           </li>
           <li>
-            <strong>Google Workspace</strong> stores what you send through our website forms (in a
-            private Google Sheet, with any uploaded CV in a private Google Drive folder) and emails
-            our team a notification. Only Kinesphere staff can open them.
+            <strong>Google Workspace</strong> stores what you send through our website forms in a
+            private Google Sheet and emails our team a notification. Only Kinesphere staff can open
+            them.
           </li>
           <li>
             <strong>WhatsApp, phone and email</strong>: if you contact us this way, the relevant

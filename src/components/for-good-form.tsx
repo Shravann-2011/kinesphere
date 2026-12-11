@@ -11,7 +11,7 @@ import {
 } from "react";
 import gsap from "gsap";
 import { toast } from "sonner";
-import { X, Upload, Check, ArrowRight, HeartHandshake, Trophy, Users } from "lucide-react";
+import { X, Info, Check, ArrowRight, HeartHandshake, Trophy, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ConsentCheck } from "@/components/consent-notice";
 import { HoneypotField } from "@/components/honeypot-field";
@@ -67,7 +67,7 @@ export function ForGoodFormProvider({ children }: { children: ReactNode }) {
   return (
     <ForGoodFormContext.Provider value={{ open, close }}>
       {children}
-      {isOpen && <ForGoodFormModal role={role} setRole={setRole} onClose={close} />}
+      {isOpen && <ForGoodFormModal role={role} onClose={close} />}
     </ForGoodFormContext.Provider>
   );
 }
@@ -159,73 +159,38 @@ function Chips({
   );
 }
 
-function FileDrop({ onFile, file }: { onFile: (f: File | null) => void; file: File | null }) {
-  const [over, setOver] = useState(false);
-  const ref = useRef<HTMLLabelElement>(null);
-
-  const accept = (f: File | undefined) => {
-    if (!f) return;
-    if (f.size > 5 * 1024 * 1024) {
-      toast.error("File must be under 5MB");
-      return;
-    }
-    // `accept` is only a picker hint and drag-and-drop skips it entirely.
-    if (!/\.(pdf|docx?)$/i.test(f.name)) {
-      toast.error("Please upload a PDF, DOC or DOCX file");
-      return;
-    }
-    onFile(f);
-    if (ref.current) gsap.fromTo(ref.current, { scale: 0.97 }, { scale: 1, duration: 0.5, ease: "back.out(2)" });
-  };
-
+/** CV / profile as a Google Drive link (no file upload). The note reminds
+    applicants to open sharing, since a private link is useless to the team. */
+function DriveLinkInput() {
   return (
-    <label
-      ref={ref}
-      onDragOver={(e) => {
-        e.preventDefault();
-        setOver(true);
-      }}
-      onDragLeave={() => setOver(false)}
-      onDrop={(e) => {
-        e.preventDefault();
-        setOver(false);
-        accept(e.dataTransfer.files?.[0]);
-      }}
-      className={cn(
-        "flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed px-6 py-8 text-center cursor-pointer transition-colors",
-        over ? "border-accent bg-accent/10" : "border-border hover:border-accent/60 bg-muted/30",
-      )}
-    >
-      <input
-        type="file"
-        className="sr-only"
-        accept=".pdf,.doc,.docx"
-        onChange={(e) => accept(e.target.files?.[0])}
+    <>
+      <TextInput
+        name="cvLink"
+        type="url"
+        inputMode="url"
+        placeholder="https://drive.google.com/..."
+        pattern="https://(drive|docs)\.google\.com/.+"
+        title="Paste a Google Drive link (it starts with https://drive.google.com/ or https://docs.google.com/)"
       />
-      <Upload className="w-5 h-5 text-accent" />
-      <span className="text-sm font-medium">{file ? file.name : "Click to upload or drag and drop"}</span>
-      <span className="text-xs text-muted-foreground">PDF, DOC, DOCX (Max 5MB)</span>
-    </label>
+      <p className="mt-2 flex gap-2 rounded-xl border border-accent/40 bg-accent/10 px-3 py-2.5 text-xs leading-relaxed text-foreground/80">
+        <Info className="w-4 h-4 mt-px shrink-0 text-accent-foreground" aria-hidden />
+        <span>
+          Before pasting, open the file in Google Drive, click <strong>Share</strong>, and under
+          General access choose <strong>Anyone with the link</strong>. Otherwise we can't open it.
+        </span>
+      </p>
+    </>
   );
 }
 
 /* -------------------------------------------------------------- the modal */
 
-function ForGoodFormModal({
-  role,
-  setRole,
-  onClose,
-}: {
-  role: ForGoodRole;
-  setRole: (r: ForGoodRole) => void;
-  onClose: () => void;
-}) {
+function ForGoodFormModal({ role, onClose }: { role: ForGoodRole; onClose: () => void }) {
   const overlayRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const [sent, setSent] = useState(false);
   const [tags, setTags] = useState<string[]>([]);
-  const [file, setFile] = useState<File | null>(null);
   const active = roles.find((r) => r.key === role)!;
 
   // lock page scroll / lenis
@@ -277,18 +242,6 @@ function ForGoodFormModal({
   const toggleTag = (v: string) =>
     setTags((t) => (t.includes(v) ? t.filter((x) => x !== v) : [...t, v]));
 
-  const switchRole = (r: ForGoodRole) => {
-    // Don't swap forms mid-send: the reply would land on the other role.
-    if (r === role || sending) return;
-    // "Application received" belongs to the role just sent; a new role
-    // starts a fresh, empty form.
-    setSent(false);
-    setTags([]);
-    setFile(null);
-    setConsent(false);
-    setRole(r);
-  };
-
   const [sending, setSending] = useState(false);
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -301,7 +254,7 @@ function ForGoodFormModal({
     });
     setSending(true);
     try {
-      await sendEnquiry("forgood", fields, { honeypot: readHoneypot(formEl), file });
+      await sendEnquiry("forgood", fields, { honeypot: readHoneypot(formEl) });
       setSent(true);
       toast.success("Application received. We'll be in touch soon.");
     } catch {
@@ -330,7 +283,7 @@ function ForGoodFormModal({
         className="relative w-full max-w-3xl max-h-[92vh] overflow-hidden rounded-3xl bg-card shadow-2xl flex flex-col"
       >
         {/* header */}
-        <div className="relative px-6 sm:px-8 pt-7 pb-5 border-b border-border bg-[color:var(--ink)] text-white overflow-hidden">
+        <div className="relative shrink-0 px-6 sm:px-8 pt-7 pb-6 border-b border-border bg-[color:var(--ink)] text-white overflow-hidden">
           <div
             aria-hidden
             className="pointer-events-none absolute -top-24 -right-16 w-72 h-72 rounded-full blur-3xl"
@@ -353,22 +306,6 @@ function ForGoodFormModal({
           <h2 className="mt-2 font-display text-3xl md:text-4xl font-semibold">{active.title}</h2>
           <p className="mt-1 text-sm text-white/70">{active.sub}</p>
 
-          <div className="mt-5 inline-flex p-1 rounded-full bg-white/10 border border-white/15">
-            {roles.map((r) => (
-              <button
-                key={r.key}
-                type="button"
-                onClick={() => switchRole(r.key)}
-                className={cn(
-                  "inline-flex items-center gap-2 h-10 px-4 rounded-full text-sm transition-colors",
-                  r.key === role ? "bg-accent text-accent-foreground" : "text-white/75 hover:text-white",
-                )}
-              >
-                <r.Icon className="w-4 h-4" />
-                {r.label}
-              </button>
-            ))}
-          </div>
         </div>
 
         {/* body */}
@@ -399,7 +336,7 @@ function ForGoodFormModal({
                     <Field label="Tell us your story" required full>
                       <textarea name="message" required rows={4} placeholder="Your journey, your goal, what's standing in the way." maxLength={2000} className={cn(inputCls, "h-auto py-3 resize-none")} />
                     </Field>
-                    <Field label="Upload Profile / CV / Resume" full><FileDrop file={file} onFile={setFile} /></Field>
+                    <Field label="Profile / CV / Resume (Google Drive link)" full><DriveLinkInput /></Field>
                     <Field label="Reference Link of Your Work"><TextInput name="link" type="url" placeholder="https://" /></Field>
                     <Field label="Social Media Links"><TextInput name="social" placeholder="Instagram, YouTube, ..." /></Field>
                   </>
@@ -436,7 +373,7 @@ function ForGoodFormModal({
                     <Field label="Why do you want to volunteer?" required full>
                       <textarea name="message" required rows={4} placeholder="Tell us what you'd like to bring to the movement." maxLength={2000} className={cn(inputCls, "h-auto py-3 resize-none")} />
                     </Field>
-                    <Field label="Upload Profile / CV / Resume" full><FileDrop file={file} onFile={setFile} /></Field>
+                    <Field label="Profile / CV / Resume (Google Drive link)" full><DriveLinkInput /></Field>
                     <Field label="Reference Link of Your Work"><TextInput name="link" type="url" placeholder="https://" /></Field>
                     <Field label="Social Media Links"><TextInput name="social" placeholder="LinkedIn, Instagram, ..." /></Field>
                   </>
@@ -451,7 +388,7 @@ function ForGoodFormModal({
               </div>
             </div>
 
-            <div className="px-6 sm:px-8 py-5 border-t border-border flex items-center justify-between gap-4">
+            <div className="shrink-0 px-6 sm:px-8 py-5 border-t border-border flex items-center justify-between gap-4">
               <p className="text-xs text-muted-foreground">
                 <span className="hidden sm:inline">We reply to every application within 5 working days. </span>
                 <a href="/privacy-policy" target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-foreground">Privacy Policy</a>
@@ -467,7 +404,7 @@ function ForGoodFormModal({
                 {sending ? (
                   <>
                     <span className="w-4 h-4 rounded-full border-2 border-accent-foreground/40 border-t-accent-foreground animate-spin" />
-                    {file ? "Uploading" : "Sending"}
+                    Sending
                   </>
                 ) : (
                   <>

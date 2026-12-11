@@ -7,20 +7,13 @@
  *
  * Settings live in Project Settings → Script Properties, so they can change
  * without touching this code or redeploying:
- *   NOTIFY_EMAIL     who gets the notification emails (comma-separate several)
- *   UPLOAD_FOLDER_ID Drive folder for For Good CVs (created by `setup`)
+ *   NOTIFY_EMAIL  who gets the notification emails (comma-separate several)
  */
 
 const TIME_ZONE = "Asia/Kolkata";
 const STATUSES = ["New", "Contacted", "Booked", "Closed"];
 const STATUS_COLOURS = { New: "#fde68a", Contacted: "#bfdbfe", Booked: "#bbf7d0", Closed: "#e5e7eb" };
 const MAX_FIELD = 2000;
-const MAX_FILE_BYTES = 5 * 1024 * 1024;
-const FILE_TYPES = {
-  pdf: "application/pdf",
-  doc: "application/msword",
-  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-};
 /** Most submissions accepted per minute across the whole site (spam brake). */
 const MAX_PER_MINUTE = 20;
 
@@ -94,7 +87,7 @@ const FORMS = {
       ["message", "Story / motivation"],
       ["link", "Work link"],
       ["social", "Social links"],
-      ["file", "Uploaded CV"],
+      ["cvLink", "CV / profile (Drive link)"],
     ],
     subject: (f) => `New For Good application (${f.role}): ${f.name}`,
   },
@@ -118,16 +111,6 @@ function doPost(e) {
 
     const missing = cfg.required.filter((k) => !f[k]);
     if (missing.length || (!f.phone && !f.email)) return reply({ ok: false, error: "missing_fields" });
-
-    if (body.form === "forgood" && body.file) {
-      // Keep the application even if the file can't be stored.
-      try {
-        f.file = saveUpload(body.file, f.name);
-      } catch (err) {
-        console.error("Upload failed", err);
-        f.file = "Upload failed: ask the applicant to resend their CV";
-      }
-    }
 
     const received = new Date();
     const sheet = ensureTab(SpreadsheetApp.getActive(), cfg);
@@ -192,20 +175,6 @@ function underRateLimit() {
   }
 }
 
-function saveUpload(file, applicant) {
-  const ext = String(file.name || "").split(".").pop().toLowerCase();
-  if (!FILE_TYPES[ext]) throw new Error("Upload type not allowed: " + ext);
-  const bytes = Utilities.base64Decode(String(file.data || ""));
-  if (!bytes.length || bytes.length > MAX_FILE_BYTES) throw new Error("Upload size not allowed");
-
-  const folderId = PropertiesService.getScriptProperties().getProperty("UPLOAD_FOLDER_ID");
-  if (!folderId) throw new Error("UPLOAD_FOLDER_ID missing: run setup");
-  const stamp = Utilities.formatDate(new Date(), TIME_ZONE, "yyyy-MM-dd HHmm");
-  const safeName = (applicant + " - " + file.name).replace(/[\\/:*?"<>|]/g, "_").slice(0, 150);
-  const blob = Utilities.newBlob(bytes, FILE_TYPES[ext], stamp + " " + safeName);
-  return DriveApp.getFolderById(folderId).createFile(blob).getUrl();
-}
-
 function notify(cfg, f, received, sheet, row) {
   const to = PropertiesService.getScriptProperties().getProperty("NOTIFY_EMAIL");
   if (!to) throw new Error("NOTIFY_EMAIL script property is not set");
@@ -220,7 +189,8 @@ function notify(cfg, f, received, sheet, row) {
     `<table cellpadding="6" style="border-collapse:collapse;margin:12px 0">` +
     rows
       .map(([key, title]) => {
-        const val = key === "file" && /^https:\/\//.test(f[key]) ? `<a href="${esc(f[key])}">Open in Drive</a>` : esc(f[key]).replace(/\n/g, "<br>");
+        const isLink = (key === "cvLink" || key === "link") && /^https:\/\//.test(f[key]);
+        const val = isLink ? `<a href="${esc(f[key])}">${esc(f[key])}</a>` : esc(f[key]).replace(/\n/g, "<br>");
         return `<tr><td style="color:#555;vertical-align:top;white-space:nowrap">${esc(title)}</td><td><b>${val}</b></td></tr>`;
       })
       .join("") +
@@ -245,25 +215,33 @@ function esc(s) {
 
 /* ---------------------------------------------------------------- setup */
 
-/** Creates/updates the four tabs and the uploads folder. Safe to run again. */
+/** Creates the four tabs, or refreshes their header row after a column is
+    renamed in FORMS below. Safe to run again: data rows are never touched. */
 function setup() {
   const ss = SpreadsheetApp.getActive();
   ss.setSpreadsheetTimeZone(TIME_ZONE);
-  Object.keys(FORMS).forEach((k) => ensureTab(ss, FORMS[k]));
+  Object.keys(FORMS).forEach((k) => {
+    const sheet = ensureTab(ss, FORMS[k]);
+    const headers = headersFor(FORMS[k]);
+    const current = sheet.getRange(1, 1, 1, headers.length).getValues()[0];
+    if (current.join("|") !== headers.join("|")) {
+      sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+      console.log(`Updated column titles on "${FORMS[k].tab}".`);
+    }
+  });
 
   const starter = ss.getSheetByName("Sheet1");
   if (starter && ss.getSheets().length > 1 && starter.getLastRow() === 0) ss.deleteSheet(starter);
 
   const props = PropertiesService.getScriptProperties();
-  if (!props.getProperty("UPLOAD_FOLDER_ID")) {
-    const folder = DriveApp.createFolder("Kinesphere website uploads");
-    props.setProperty("UPLOAD_FOLDER_ID", folder.getId());
-    console.log("Created Drive folder for uploads: " + folder.getUrl());
-  }
   if (!props.getProperty("NOTIFY_EMAIL")) {
     console.warn("Add the NOTIFY_EMAIL script property (Project Settings → Script Properties).");
   }
   console.log("Setup done.");
+}
+
+function headersFor(cfg) {
+  return ["Received", "Status", ...cfg.fields.map(([, title]) => title), "Team notes", "Page"];
 }
 
 function ensureTab(ss, cfg) {
@@ -271,7 +249,7 @@ function ensureTab(ss, cfg) {
   if (sheet) return sheet;
 
   sheet = ss.insertSheet(cfg.tab);
-  const headers = ["Received", "Status", ...cfg.fields.map(([, title]) => title), "Team notes", "Page"];
+  const headers = headersFor(cfg);
   sheet.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight("bold").setBackground("#0b1533").setFontColor("#ffffff");
   sheet.setFrozenRows(1);
   sheet.getRange("A:A").setNumberFormat("ddd d mmm yyyy, h:mm am/pm");
