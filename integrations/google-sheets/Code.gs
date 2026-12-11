@@ -50,7 +50,7 @@ const FORMS = {
       ["reply", "Reply by"],
       ["message", "Message"],
     ],
-    subject: (f) => `New enquiry: ${f.name} · ${f.topic}`,
+    subject: (f) => `New enquiry: ${f.name} · ${f.topic} · reply by ${f.reply || "any"}`,
   },
   business: {
     tab: "Business",
@@ -202,7 +202,11 @@ function notify(cfg, f, received, sheet, row) {
 
   const msg = {
     to,
-    subject: cfg.subject(f).replace(/\s+/g, " ").slice(0, 200),
+    // The time makes every subject unique, so Gmail shows each enquiry as its
+    // own email instead of tucking it into an earlier conversation.
+    subject: `${cfg.subject(f)} · ${Utilities.formatDate(received, TIME_ZONE, "d MMM, h:mm:ss a")}`
+      .replace(/\s+/g, " ")
+      .slice(0, 200),
     body: text,
     htmlBody: html,
     name: "Kinesphere website",
