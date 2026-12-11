@@ -373,7 +373,13 @@ function ForGoodFormModal({
         ) : (
           <form onSubmit={submit} className="relative flex-1 min-h-0 flex flex-col">
             <HoneypotField />
-            <div ref={bodyRef} className="flex-1 overflow-y-auto px-6 sm:px-8 py-7">
+            {/* data-lenis-prevent: let the wheel scroll this panel natively
+                instead of Lenis swallowing it while page scroll is paused. */}
+            <div
+              ref={bodyRef}
+              data-lenis-prevent
+              className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-6 sm:px-8 py-7"
+            >
               <div className="grid sm:grid-cols-2 gap-5">
                 {role === "athlete" && (
                   <>
