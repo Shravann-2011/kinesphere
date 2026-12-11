@@ -6,8 +6,8 @@ sends its details to a small Google Apps Script. The script:
 - adds a row to the matching tab of a Google Sheet (**Bookings**, **Contact**,
   **Business**, **For Good**), with a **Status** dropdown (New, Contacted, Booked,
   Closed) and a **Team notes** column;
-- saves any CV uploaded on the For Good form into a private Google Drive folder
-  and links it from the row;
+- stores the Google Drive link For Good applicants give for their CV / profile
+  (the form reminds them to set it to "Anyone with the link");
 - emails a notification to the address(es) in `NOTIFY_EMAIL`, with Reply-to set
   to the customer.
 
@@ -17,7 +17,7 @@ host and no monthly cost.
 ## One-time setup (about 15 minutes)
 
 Do this signed in to the Google account that should **own** the enquiries
-(ideally the clinic's, not a personal one: the Sheet, the CV folder and the
+(ideally the clinic's, not a personal one: the Sheet and the
 notification emails all live there).
 
 1. **Create the Sheet.** Go to <https://sheets.new> and name it, for example,
@@ -37,9 +37,9 @@ notification emails all live there).
    function dropdown at the top and click **Run**. Google asks for permission:
    choose the account, then **Advanced → Go to (project name) → Allow**. (The
    warning appears because you wrote the script yourself and it isn't
-   published; it only gets access to this account's Sheets, Drive and email.)
-   This creates the four tabs and a private Drive folder called
-   "Kinesphere website uploads".
+   published; it only gets access to this account's Sheets and email.)
+   This creates the four tabs. Running it again later is safe: it only
+   refreshes the column titles and never touches the rows.
 5. **Test it.** Pick `sendTestEnquiry` and click **Run**. A row should appear in
    the **Contact** tab and a test email should arrive. Delete the test row.
 6. **Deploy as a web app.** Click **Deploy → New deployment**. Click the gear
@@ -51,7 +51,7 @@ notification emails all live there).
    Click **Deploy** and copy the **Web app URL** (it ends in `/exec`).
 
    "Anyone" means anyone can *send* to the URL, which the public website needs.
-   Nobody can read the Sheet or the Drive folder through it; they stay private
+   Nobody can read the Sheet through it; it stays private
    to this account and whoever you share them with.
 7. **Connect the website.** Put the URL in `ENQUIRY_ENDPOINT` in
    [`src/lib/site-data.ts`](../../src/lib/site-data.ts), rebuild and redeploy the
@@ -61,9 +61,11 @@ notification emails all live there).
 
 - New enquiries arrive with Status **New** (yellow). Change it to Contacted,
   Booked or Closed as you go; use **Team notes** for anything else.
-- Share the Sheet and the "Kinesphere website uploads" folder only with staff
-  who handle enquiries. Don't make either one "Anyone with the link".
-- Delete rows and CVs you no longer need (see "How long we keep data" in the
+- Share the Sheet only with staff who handle enquiries. Don't make it
+  "Anyone with the link".
+- If an applicant's Drive link says "You need access", ask them to change its
+  sharing to "Anyone with the link".
+- Delete rows you no longer need (see "How long we keep data" in the
   privacy policy).
 
 ## Changing the script later
@@ -73,9 +75,10 @@ until you publish a new version: **Deploy → Manage deployments →** pencil ic
 **→ Version: New version → Deploy**. The URL stays the same, so the website
 doesn't need changing. Changing `NOTIFY_EMAIL` needs no redeploy.
 
-If you add a field to a form, add it to that form's `fields` list in `Code.gs`
-too, and add the matching column header to its tab by hand (the script only
-writes headers when it creates a tab).
+To **rename** a column, change its title in that form's `fields` list in
+`Code.gs`, deploy a new version, and run `setup` once to update the header row.
+To **add or remove** a field, plan it first: existing rows don't move, so a new
+column in the middle would misalign older rows with the new headers.
 
 ## Limits and spam
 
@@ -86,4 +89,5 @@ writes headers when it creates a tab).
   don't, a cap of 20 submissions a minute across the site, and checks for
   required fields. Text that looks like a spreadsheet formula is stored as
   plain text.
-- CV uploads: PDF, DOC or DOCX, up to 5 MB.
+- CVs are not uploaded: applicants paste a Google Drive link, which must start
+  with `https://drive.google.com/` or `https://docs.google.com/`.

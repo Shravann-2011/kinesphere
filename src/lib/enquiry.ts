@@ -10,7 +10,6 @@ export type EnquiryForm = "booking" | "contact" | "business" | "forgood";
 /** Name of the hidden spam-trap input (see HoneypotField). */
 export const HONEYPOT_NAME = "website";
 
-const MAX_FILE_BYTES = 5 * 1024 * 1024;
 const WHATSAPP_FALLBACK = "https://wa.me/919008449909";
 
 type Payload = {
@@ -18,7 +17,6 @@ type Payload = {
   fields: Record<string, string>;
   hp: string;
   page: string;
-  file?: { name: string; type: string; data: string };
 };
 
 /** Reads the spam-trap value from a form element. People never see the
@@ -34,7 +32,7 @@ export function readHoneypot(form: HTMLFormElement | null | undefined): string {
 export async function sendEnquiry(
   form: EnquiryForm,
   fields: Record<string, string>,
-  opts: { honeypot?: string; file?: File | null } = {},
+  opts: { honeypot?: string } = {},
 ): Promise<void> {
   if (!ENQUIRY_ENDPOINT) throw new Error("Enquiry endpoint is not configured");
 
@@ -44,17 +42,9 @@ export async function sendEnquiry(
     hp: opts.honeypot ?? "",
     page: window.location.pathname,
   };
-  if (opts.file) {
-    if (opts.file.size > MAX_FILE_BYTES) throw new Error("File too large");
-    payload.file = {
-      name: opts.file.name,
-      type: opts.file.type || "application/octet-stream",
-      data: await toBase64(opts.file),
-    };
-  }
 
   const ctrl = new AbortController();
-  const timer = window.setTimeout(() => ctrl.abort(), opts.file ? 60_000 : 25_000);
+  const timer = window.setTimeout(() => ctrl.abort(), 25_000);
   try {
     // text/plain keeps this a "simple" cross-origin request, so the browser
     // doesn't send a CORS preflight, which Apps Script can't answer.
@@ -81,17 +71,5 @@ export function enquiryFailedToast() {
       onClick: () => window.open(WHATSAPP_FALLBACK, "_blank", "noopener"),
     },
     duration: 10_000,
-  });
-}
-
-function toBase64(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const url = String(reader.result);
-      resolve(url.slice(url.indexOf(",") + 1));
-    };
-    reader.onerror = () => reject(reader.error ?? new Error("Could not read file"));
-    reader.readAsDataURL(file);
   });
 }
